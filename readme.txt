@@ -2,8 +2,8 @@
 Contributors: lukystile
 Tags: watermark, image watermark, photo watermark, protect images, copyright
 Requires at least: 6.3
-Tested up to: 7.1
-Stable tag: 1.1.0
+Tested up to: 7.2
+Stable tag: 1.2.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -38,7 +38,12 @@ With this design:
 * Whole-page mode for page builders (Elementor, Divi, Bricks, Beaver Builder), sliders and themes: images anywhere on the page, including lazy-loaded and CSS background images.
 * WebP/AVIF plugins (WebP Express, EWWW, ShortPixel, Imagify): their `<picture>` copies are switched to the watermarked image, so nobody gets an unmarked copy.
 * Social previews: choose whether Open Graph, Twitter cards and Schema (Yoast, Rank Math, SEOPress, All in One SEO) show the watermarked or the original image.
-* Cache warm-up from the settings screen, plus WP-CLI: `wp filigrane cache stats`, `wp filigrane cache purge`, `wp filigrane cache warm --all`.
+* Copies made in the background right after each upload, so the first visitor does not wait.
+* "Prepare all images" for the whole Media Library, with a progress bar you can stop and resume.
+* A Watermark column in the Media Library list (ready, made on first view, set to "Do not watermark") and a "Prepare watermarked copies" bulk action.
+* WP-CLI: `wp filigrane cache stats`, `wp filigrane cache purge`, `wp filigrane cache warm --all`.
+* Switching from another watermark plugin: Filigrane recognises the settings that several popular watermark plugins leave behind and imports the text, logo, position, opacity and sizes in one click. It can also set the images the old plugin already watermarked to "Do not watermark", so they don't get a second mark.
+* Changes to the watermark settings, including switching watermarks on or off, appear in the change timeline of StoreWhy and Sitekeel when you use them.
 * A compatibility list on the settings screen for the image, CDN, builder and SEO plugins found on your site.
 
 Need several watermark profiles, unlimited layers, or rules that pick a watermark by post type, category or file type? They are in **[Filigrane Pro](https://cognitolab.net/products/filigrane)**, a separate, optional add-on. Everything described above works fully in the free plugin, with no restrictions or nag screens.
@@ -98,7 +103,13 @@ The watermarked one, by default. Under **Social previews** you can switch Open G
 
 = Can I create the watermarked copies in advance? =
 
-Yes. **Warm the cache** on the settings screen prepares the 100 newest images; on the command line `wp filigrane cache warm --all` does the whole library, and `wp filigrane cache warm 12 34` only the given attachments. `wp filigrane cache stats` and `wp filigrane cache purge` are there too.
+Yes. New uploads are prepared in the background a few seconds after upload (you can switch this off under Delivery & cache). For images already in your library, click **Prepare all images**: a progress bar shows how far it got, and you can stop and start again at any time. In the Media Library list view, the Watermark column shows where each image stands, and the bulk action "Prepare watermarked copies" prepares the images you select. On the command line, `wp filigrane cache warm --all` does the whole library and `wp filigrane cache warm 12 34` only the given attachments; `wp filigrane cache stats` and `wp filigrane cache purge` are there too.
+
+= I used another watermark plugin. Can I keep my settings? =
+
+Most likely, yes. Filigrane recognises the saved settings of several popular watermark plugins. When it finds them, it shows a "Moving from another watermark plugin?" box on its settings screen with what it found. **Import these settings** turns them into Filigrane's text and logo layers, image sizes, minimum size and quality. Positions and sizes are converted as closely as possible, so check the live preview afterwards.
+
+Those plugins write the watermark into the image files, so images they already processed would get a second watermark from Filigrane. The import can set them to "Do not watermark". If that plugin kept backups of your originals, you can restore them with its own tool before you deactivate it, then let Filigrane cover them.
 
 = Which image library do I need? =
 
@@ -116,6 +127,14 @@ GD (with FreeType) or Imagick. Imagick keeps colour profiles and metadata of the
 Bundled fonts: Noto Sans and Noto Serif, © The Noto Project Authors, licensed under the SIL Open Font License 1.1 (see `fonts/OFL.txt`).
 
 == Changelog ==
+
+= 1.2.0 =
+* New: watermarked copies of new uploads are made in the background a few seconds after upload. Can be switched off under Delivery & cache.
+* New: "Prepare all images" works through the whole Media Library with a progress bar, newest first, and can be stopped and resumed. It replaces "Prepare the 100 newest images".
+* New: Watermark column in the Media Library list view and a "Prepare watermarked copies" bulk action.
+* New: import settings from other popular watermark plugins, with the option to set images they already watermarked to "Do not watermark".
+* New: watermark setting changes, including switching watermarks on or off, are announced to the shared change timeline used by StoreWhy and Sitekeel.
+* For developers: the `wmguru_copy_rendered` action fires when a watermarked copy has been rendered, before it is cached, so an add-on can rewrite it in place.
 
 = 1.1.0 =
 * New: Whole-page mode for page builders, sliders and themes, covering lazy-loaded (data-src) and CSS background images.

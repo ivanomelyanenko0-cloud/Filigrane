@@ -2,14 +2,14 @@
 # This file is distributed under the GPLv2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Filigrane – Text & Logo Image Watermark, Originals Untouched 1.1.0\n"
+"Project-Id-Version: Filigrane – Text & Logo Image Watermark, Originals Untouched 1.2.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/filigrane\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-22T03:30:35+00:00\n"
+"POT-Creation-Date: 2026-12-10T21:46:48+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.7.1\n"
 "X-Domain: filigrane\n"
@@ -36,7 +36,7 @@ msgstr ""
 
 #: includes/admin.php:12
 #: includes/admin.php:13
-#: includes/admin.php:337
+#: includes/admin.php:346
 #: includes/site-health.php:40
 msgid "Filigrane"
 msgstr ""
@@ -70,391 +70,452 @@ msgid "The request failed."
 msgstr ""
 
 #: includes/admin.php:70
-#: includes/admin.php:502
+#: includes/admin.php:519
 msgid "Built-in sample image"
 msgstr ""
 
-#: includes/admin.php:192
-msgid "Text size"
+#. translators: 1: images done, 2: images in the library.
+#: includes/admin.php:72
+msgid "%1$s of %2$s images"
 msgstr ""
 
-#: includes/admin.php:192
-msgid "Logo width"
+#. translators: 1: images checked, 2: copies made, 3: failures.
+#: includes/admin.php:74
+msgid "Done: %1$s images checked, %2$s copies made, %3$s failed."
+msgstr ""
+
+#: includes/admin.php:75
+msgid "Stopped. Click “Prepare all images” to go on; copies already made are skipped."
 msgstr ""
 
 #: includes/admin.php:201
+msgid "Text size"
+msgstr ""
+
+#: includes/admin.php:201
+msgid "Logo width"
+msgstr ""
+
+#: includes/admin.php:210
 msgid "of the image width"
 msgstr ""
 
-#: includes/admin.php:202
+#: includes/admin.php:211
 msgid "min"
 msgstr ""
 
-#: includes/admin.php:209
+#: includes/admin.php:218
 msgid "max"
 msgstr ""
 
-#: includes/admin.php:217
+#: includes/admin.php:226
 msgid "The watermark scales with each image, within the min/max limits."
 msgstr ""
 
-#: includes/admin.php:222
+#: includes/admin.php:231
 msgid "Position"
 msgstr ""
 
-#: includes/admin.php:225
+#: includes/admin.php:234
 msgid "Margin"
 msgstr ""
 
-#: includes/admin.php:234
+#: includes/admin.php:243
 msgid "of the shorter side"
 msgstr ""
 
-#: includes/admin.php:237
+#: includes/admin.php:246
 msgid "Opacity"
 msgstr ""
 
-#: includes/admin.php:248
+#: includes/admin.php:257
 msgid "Rotation"
 msgstr ""
 
-#: includes/admin.php:256
+#: includes/admin.php:265
 msgid "clockwise"
 msgstr ""
 
-#: includes/admin.php:268
+#: includes/admin.php:277
 msgid "Text watermark"
 msgstr ""
 
-#: includes/admin.php:268
+#: includes/admin.php:277
 msgid "Image watermark (logo)"
 msgstr ""
 
-#: includes/admin.php:273
+#: includes/admin.php:282
 msgid "Enabled"
 msgstr ""
 
-#: includes/admin.php:274
+#: includes/admin.php:283
 msgid "Draw this layer"
 msgstr ""
 
-#: includes/admin.php:279
+#: includes/admin.php:288
 msgid "Text"
 msgstr ""
 
-#: includes/admin.php:281
+#: includes/admin.php:290
 msgid "Tokens: {site} site title, {year} current year, {url} site domain."
 msgstr ""
 
-#: includes/admin.php:289
+#: includes/admin.php:298
 msgid "Font"
 msgstr ""
 
-#: includes/admin.php:291
+#: includes/admin.php:300
 msgid "Bundled fonts cover Latin, Cyrillic and Greek."
 msgstr ""
 
-#: includes/admin.php:294
+#: includes/admin.php:303
 msgid "Color"
 msgstr ""
 
-#: includes/admin.php:303
+#: includes/admin.php:312
 msgid "Choose image"
 msgstr ""
 
-#: includes/admin.php:304
+#: includes/admin.php:313
 msgid "Remove"
 msgstr ""
 
-#: includes/admin.php:306
+#: includes/admin.php:315
 msgid "Logo"
 msgstr ""
 
-#: includes/admin.php:306
+#: includes/admin.php:315
 msgid "A PNG with a transparent background works best."
 msgstr ""
 
-#: includes/admin.php:341
+#: includes/admin.php:350
 msgid "Watermarks are switched off. Set up your watermark below, check the preview, then enable it under “General”. Your original files are never modified either way."
 msgstr ""
 
-#: includes/admin.php:348
+#: includes/admin.php:359
 msgid "General"
 msgstr ""
 
-#: includes/admin.php:350
+#: includes/admin.php:361
 msgid "Watermarks"
 msgstr ""
 
-#: includes/admin.php:351
+#: includes/admin.php:362
 msgid "Show watermarked images on the front end"
 msgstr ""
 
-#: includes/admin.php:352
+#: includes/admin.php:363
 msgid "Copies are generated on first view and cached. Turn this off at any time and visitors get the untouched originals immediately."
 msgstr ""
 
-#: includes/admin.php:359
+#: includes/admin.php:370
 msgid "Apply to sizes"
 msgstr ""
 
-#: includes/admin.php:359
+#: includes/admin.php:370
 msgid "“Full size” also covers scaled and original uploads."
 msgstr ""
 
-#: includes/admin.php:362
+#: includes/admin.php:373
 msgid "Skip small images"
 msgstr ""
 
-#: includes/admin.php:363
+#: includes/admin.php:374
 msgid "narrower than"
 msgstr ""
 
-#: includes/admin.php:370
+#: includes/admin.php:381
 msgid "or shorter than"
 msgstr ""
 
-#: includes/admin.php:380
+#: includes/admin.php:391
 msgid "Output quality"
 msgstr ""
 
-#: includes/admin.php:388
+#: includes/admin.php:399
 msgid "for JPEG, WebP and AVIF copies (originals are not re-encoded)"
 msgstr ""
 
-#: includes/admin.php:392
+#: includes/admin.php:403
 msgid "Automatic (Imagick if available, otherwise GD)"
 msgstr ""
 
-#: includes/admin.php:393
+#: includes/admin.php:404
 msgid "Imagick"
 msgstr ""
 
-#: includes/admin.php:394
+#: includes/admin.php:405
 msgid "GD"
 msgstr ""
 
-#: includes/admin.php:409
+#: includes/admin.php:420
 msgid "not supported"
 msgstr ""
 
-#: includes/admin.php:412
+#: includes/admin.php:423
 msgid "Image library"
 msgstr ""
 
-#: includes/admin.php:417
+#: includes/admin.php:428
 msgid "On uninstall"
 msgstr ""
 
-#: includes/admin.php:418
+#: includes/admin.php:429
 msgid "Also delete these settings (the cache is always removed)"
 msgstr ""
 
-#: includes/admin.php:427
+#: includes/admin.php:438
 msgid "Automatic"
 msgstr ""
 
-#: includes/admin.php:428
+#: includes/admin.php:439
 msgid "Direct file URLs"
 msgstr ""
 
-#: includes/admin.php:429
+#: includes/admin.php:440
 msgid "Signed query URLs (fallback)"
 msgstr ""
 
-#: includes/admin.php:436
+#: includes/admin.php:447
 msgid "Last test: direct file URLs work."
 msgstr ""
 
 #. translators: %s: error detail
-#: includes/admin.php:439
+#: includes/admin.php:450
 msgid "Last test: direct URLs do not work here (%s). The fallback is used automatically."
 msgstr ""
 
 #. translators: %s: error detail
-#: includes/admin.php:442
+#: includes/admin.php:453
 msgid "Last test could not run (%s). Direct file URLs are assumed."
 msgstr ""
 
-#: includes/admin.php:444
+#: includes/admin.php:455
 msgid "Not tested yet."
 msgstr ""
 
-#: includes/admin.php:447
+#: includes/admin.php:458
 msgid "Delivery & cache"
 msgstr ""
 
-#: includes/admin.php:449
+#: includes/admin.php:460
 msgid "URL mode"
 msgstr ""
 
-#: includes/admin.php:450
+#: includes/admin.php:461
 msgid "Test delivery"
 msgstr ""
 
-#: includes/admin.php:454
+#: includes/admin.php:465
 msgid "Cache"
 msgstr ""
 
 #. translators: 1: number of files, 2: size
-#: includes/admin.php:457
+#: includes/admin.php:468
 msgid "%1$s files, %2$s"
 msgstr ""
 
-#: includes/admin.php:460
+#: includes/admin.php:471
 msgid "Clear cache"
 msgstr ""
 
-#: includes/admin.php:461
+#: includes/admin.php:472
 msgid "Clearing the cache is always safe: copies are regenerated on demand."
 msgstr ""
 
-#: includes/admin.php:464
-msgid "Warm the cache"
-msgstr ""
-
-#: includes/admin.php:465
-msgid "Prepare the 100 newest images"
-msgstr ""
-
-#: includes/admin.php:466
-msgid "Makes the watermarked copies now, so the first visitor to see an image doesn't wait for it. Runs for up to 20 seconds; click again to continue. Over WP-CLI: wp filigrane cache warm --all"
-msgstr ""
-
-#: includes/admin.php:469
-msgid "Whole-page mode"
-msgstr ""
-
-#: includes/admin.php:470
-msgid "Watermark images anywhere on the page, not only in post content"
-msgstr ""
-
-#: includes/admin.php:471
-msgid "For page builders (Elementor, Divi, Bricks, Beaver Builder), sliders and themes that print images themselves, including background images and lazy-loaded images. It processes each page once more before it is sent, so leave it off if your images are all in posts and pages."
-msgstr ""
-
-#: includes/admin.php:474
-msgid "Social previews"
-msgstr ""
-
 #: includes/admin.php:475
-msgid "Watermarked image"
-msgstr ""
-
-#: includes/admin.php:475
-msgid "Original image"
+msgid "New uploads"
 msgstr ""
 
 #: includes/admin.php:476
-msgid "The image Facebook, X, LinkedIn and search results show for a shared page (Open Graph, Twitter cards and Schema from Yoast, Rank Math, SEOPress, All in One SEO or your theme)."
+msgid "Make the watermarked copies of each new image in the background, right after upload"
+msgstr ""
+
+#: includes/admin.php:477
+msgid "So the first visitor to see a new image does not wait for it. Images that are not prepared ahead are still made on first view."
+msgstr ""
+
+#: includes/admin.php:480
+msgid "Whole library"
+msgstr ""
+
+#: includes/admin.php:481
+msgid "Prepare all images"
+msgstr ""
+
+#: includes/admin.php:481
+msgid "Stop"
 msgstr ""
 
 #: includes/admin.php:483
-msgid "Recent problems"
+msgid "Makes the watermarked copies of every image in the Media Library, newest first. Keep this page open while it runs; you can stop and start again at any time, and copies already made are skipped. The Media Library list view shows where each image stands. Over WP-CLI: wp filigrane cache warm --all"
 msgstr ""
 
-#: includes/admin.php:489
-msgid "Works with your other plugins"
+#: includes/admin.php:486
+msgid "Whole-page mode"
+msgstr ""
+
+#: includes/admin.php:487
+msgid "Watermark images anywhere on the page, not only in post content"
+msgstr ""
+
+#: includes/admin.php:488
+msgid "For page builders (Elementor, Divi, Bricks, Beaver Builder), sliders and themes that print images themselves, including background images and lazy-loaded images. It processes each page once more before it is sent, so leave it off if your images are all in posts and pages."
 msgstr ""
 
 #: includes/admin.php:491
-msgid "OK"
+msgid "Social previews"
 msgstr ""
 
-#: includes/admin.php:491
-msgid "Check"
+#: includes/admin.php:492
+msgid "Watermarked image"
+msgstr ""
+
+#: includes/admin.php:492
+msgid "Original image"
+msgstr ""
+
+#: includes/admin.php:493
+msgid "The image Facebook, X, LinkedIn and search results show for a shared page (Open Graph, Twitter cards and Schema from Yoast, Rank Math, SEOPress, All in One SEO or your theme)."
 msgstr ""
 
 #: includes/admin.php:500
+msgid "Recent problems"
+msgstr ""
+
+#: includes/admin.php:506
+msgid "Works with your other plugins"
+msgstr ""
+
+#: includes/admin.php:508
+msgid "OK"
+msgstr ""
+
+#: includes/admin.php:508
+msgid "Check"
+msgstr ""
+
+#: includes/admin.php:517
 msgid "Live preview"
 msgstr ""
 
-#: includes/admin.php:503
+#: includes/admin.php:520
 msgid "Use one of my images"
 msgstr ""
 
-#: includes/admin.php:504
+#: includes/admin.php:521
 msgid "Back to sample"
 msgstr ""
 
-#: includes/admin.php:505
+#: includes/admin.php:522
 msgid "The preview is rendered by the same engine that creates the real copies, using your unsaved settings."
 msgstr ""
 
-#: includes/admin.php:509
+#: includes/admin.php:526
 msgid "Need more?"
 msgstr ""
 
-#: includes/admin.php:509
+#: includes/admin.php:526
 msgid "Multiple watermark profiles, unlimited layers and rules that pick a profile by post type, category or file type are available in Filigrane Pro, a separate optional add-on."
 msgstr ""
 
-#: includes/admin.php:510
+#: includes/admin.php:527
 msgid "Learn about Pro"
 msgstr ""
 
-#: includes/admin.php:556
+#: includes/admin.php:573
 msgid "Animated images are shown and served unchanged."
 msgstr ""
 
-#: includes/admin.php:563
+#: includes/admin.php:580
 msgid "Nothing to draw yet: enable a layer and give it content."
 msgstr ""
 
-#: includes/admin.php:570
+#: includes/admin.php:587
 msgid "Could not read the rendered preview."
 msgstr ""
 
-#: includes/admin.php:585
+#: includes/admin.php:602
+#: includes/migrate.php:443
 msgid "You are not allowed to do this."
 msgstr ""
 
-#: includes/admin.php:623
+#: includes/admin.php:640
 msgid "Direct file URLs work."
 msgstr ""
 
-#: includes/admin.php:626
+#: includes/admin.php:643
 msgid "Direct URLs do not work here; the fallback will be used."
 msgstr ""
 
-#: includes/admin.php:629
+#: includes/admin.php:646
 msgid "The test could not run."
 msgstr ""
 
-#: includes/admin.php:637
+#: includes/admin.php:654
 #: includes/cli.php:58
 msgid "Cache cleared."
 msgstr ""
 
-#: includes/admin.php:645
-msgid "Turn watermarking on and save first."
-msgstr ""
-
-#. translators: 1: images checked, 2: copies made, 3: already cached.
-#: includes/admin.php:650
-msgid "%1$d image checked: %2$d copies made, %3$d were ready."
-msgid_plural "%1$d images checked: %2$d copies made, %3$d were ready."
-msgstr[0] ""
-msgstr[1] ""
-
-#. translators: %d: number of failures.
-#: includes/admin.php:657
-msgid "%d failed (see Recent problems)."
-msgid_plural "%d failed (see Recent problems)."
-msgstr[0] ""
-msgstr[1] ""
-
-#: includes/admin.php:660
-msgid "Time is up for this round: click again to continue."
-msgstr ""
-
 #: includes/attachments.php:81
+#: includes/background.php:197
 msgid "Watermark"
 msgstr ""
 
 #: includes/attachments.php:83
 msgid "Do not watermark this image"
 msgstr ""
+
+#: includes/background.php:128
+msgid "Turn watermarking on and save first."
+msgstr ""
+
+#: includes/background.php:211
+msgid "Not an image Filigrane handles"
+msgstr ""
+
+#: includes/background.php:217
+msgid "Watermarks are off"
+msgstr ""
+
+#: includes/background.php:220
+msgid "Set to “Do not watermark”"
+msgstr ""
+
+#: includes/background.php:223
+msgid "No size gets a watermark"
+msgstr ""
+
+#: includes/background.php:226
+msgid "Ready"
+msgstr ""
+
+#. translators: 1: sizes ready, 2: sizes that get a watermark.
+#: includes/background.php:230
+msgid "%1$d of %2$d sizes ready"
+msgstr ""
+
+#: includes/background.php:233
+msgid "Made on first view"
+msgstr ""
+
+#: includes/background.php:245
+msgid "Prepare watermarked copies"
+msgstr ""
+
+#. translators: 1: images, 2: copies made.
+#: includes/background.php:298
+msgid "%1$d image prepared, %2$d watermarked copies made."
+msgid_plural "%1$d images prepared, %2$d watermarked copies made."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %d: images not reached.
+#: includes/background.php:301
+msgid "Time ran out before %d image; run it again for the rest."
+msgid_plural "Time ran out before %d images; run it again for the rest."
+msgstr[0] ""
+msgstr[1] ""
 
 #. translators: %d: number of attachments.
 #: includes/cli.php:65
@@ -506,16 +567,16 @@ msgstr ""
 msgid "The cache directory is not writable."
 msgstr ""
 
-#: includes/delivery.php:212
+#: includes/delivery.php:225
 msgid "Could not move the generated file into the cache."
 msgstr ""
 
-#: includes/delivery.php:291
+#: includes/delivery.php:304
 msgid "The cache directory could not be created or is not writable."
 msgstr ""
 
 #. translators: %d: HTTP status code
-#: includes/delivery.php:309
+#: includes/delivery.php:322
 msgid "Unexpected response (HTTP %d) for a not-yet-cached image URL."
 msgstr ""
 
@@ -576,6 +637,89 @@ msgstr ""
 msgid "Could not copy the animated image."
 msgstr ""
 
+#. translators: 1: watermark text, 2: position, 3: opacity percentage.
+#: includes/migrate.php:496
+msgid "Text \"%1$s\", %2$s, %3$d%% opacity"
+msgstr ""
+
+#. translators: 1: image title, 2: position, 3: opacity percentage.
+#: includes/migrate.php:500
+msgid "Logo \"%1$s\", %2$s, %3$d%% opacity"
+msgstr ""
+
+#. translators: %s: plugin name.
+#: includes/migrate.php:518
+msgid "Settings imported from %s."
+msgstr ""
+
+#: includes/migrate.php:519
+msgid "Check the live preview and the sizes below. Positions and sizes are converted as closely as possible, but the two plugins measure them differently."
+msgstr ""
+
+#: includes/migrate.php:521
+msgid "Watermarks are already on, so visitors see the imported watermark from now on."
+msgstr ""
+
+#: includes/migrate.php:523
+msgid "Switch on “Show watermarked images on the front end” and save."
+msgstr ""
+
+#. translators: %s: plugin name.
+#: includes/migrate.php:526
+msgid "Deactivate %s, so new uploads are not watermarked twice."
+msgstr ""
+
+#. translators: 1: number of images, 2: plugin name.
+#: includes/migrate.php:529
+msgid "%1$d image that %2$s had already watermarked is now set to “Do not watermark”, so it does not get a second watermark."
+msgid_plural "%1$d images that %2$s had already watermarked are now set to “Do not watermark”, so they do not get a second watermark."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: plugin name.
+#: includes/migrate.php:533
+msgid "%s kept backups of the original files. If you want your clean originals back, remove its watermarks with its own tool before you deactivate it; then untick “Do not watermark” on those images so Filigrane covers them."
+msgstr ""
+
+#: includes/migrate.php:547
+msgid "Moving from another watermark plugin?"
+msgstr ""
+
+#. translators: %s: plugin name.
+#: includes/migrate.php:550
+msgid "Settings found from %s"
+msgstr ""
+
+#. translators: %s: plugin name.
+#: includes/migrate.php:550
+msgid "active"
+msgstr ""
+
+#. translators: %s: list of image sizes.
+#: includes/migrate.php:557
+msgid "Sizes: %s"
+msgstr ""
+
+#. translators: %s: plugin name.
+#: includes/migrate.php:561
+msgid "%s writes the watermark into the image files. Filigrane never changes your files: it serves watermarked copies and keeps the originals as they are. Importing replaces Filigrane's current watermark settings. It does not switch watermarks on; if they are on already, the imported watermark is used straight away."
+msgstr ""
+
+#. translators: 1: number of images, 2: plugin name.
+#: includes/migrate.php:565
+msgid "Set the %1$d image %2$s already watermarked to “Do not watermark”, so it does not get a second watermark"
+msgid_plural "Set the %1$d images %2$s already watermarked to “Do not watermark”, so they do not get a second watermark"
+msgstr[0] ""
+msgstr[1] ""
+
+#: includes/migrate.php:569
+msgid "Import these settings"
+msgstr ""
+
+#: includes/migrate.php:570
+msgid "Not now, hide this"
+msgstr ""
+
 #: includes/profile.php:24
 msgid "Default"
 msgstr ""
@@ -616,7 +760,7 @@ msgstr ""
 msgid "Bottom right"
 msgstr ""
 
-#: includes/settings.php:147
+#: includes/settings.php:148
 msgid "Full size"
 msgstr ""
 

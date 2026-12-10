@@ -41,6 +41,8 @@ function wmguru_get_extension_points() {
 			'wmguru_settings_page_after'  => 'action',
 			// Fires after the cache directory has been emptied.
 			'wmguru_cache_purged'         => 'action',
+			// (string $path, array $profile, string $mime, int $attachment_id, string $rel)   a copy was rendered; it may be rewritten in place before it is cached.
+			'wmguru_copy_rendered'        => 'action',
 		)
 	);
 }

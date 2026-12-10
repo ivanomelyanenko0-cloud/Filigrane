@@ -49,6 +49,9 @@ function wmguru_uninstall_site() {
 	delete_option( 'wmguru_error_log' );
 	wp_clear_scheduled_hook( 'wmguru_daily_cleanup' );
 	wp_clear_scheduled_hook( 'wmguru_run_delivery_test' );
+	wp_unschedule_hook( 'wmguru_warm_attachment' );
+	delete_option( 'wmguru_migration_dismissed' );
+	delete_option( 'wmguru_migration_done' );
 
 	if ( $remove ) {
 		delete_option( 'wmguru_settings' );

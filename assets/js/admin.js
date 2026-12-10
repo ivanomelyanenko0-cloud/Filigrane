@@ -140,5 +140,80 @@
 		} );
 	} );
 
+	/* ---------- Prepare the whole library ---------- */
+	var warmAll = document.getElementById( 'wmguru-warm-all' );
+	var warmStop = document.getElementById( 'wmguru-warm-stop' );
+	var warmBox = document.getElementById( 'wmguru-warm-progress' );
+	var warmBar = document.getElementById( 'wmguru-warm-bar' );
+	var warmText = document.getElementById( 'wmguru-warm-text' );
+	var warming = false;
+
+	function format( template, values ) {
+		return values.reduce( function ( out, value, i ) {
+			return out.replace( '%' + ( i + 1 ) + '$s', Number( value ).toLocaleString() );
+		}, template );
+	}
+
+	function warmFinish( message ) {
+		warming = false;
+		warmAll.disabled = false;
+		warmStop.hidden = true;
+		warmText.textContent = message;
+	}
+
+	if ( warmAll ) {
+		warmAll.addEventListener( 'click', function () {
+			var total = 0;
+			var done = { images: 0, generated: 0, failed: 0 };
+
+			warming = true;
+			warmAll.disabled = true;
+			warmStop.hidden = false;
+			warmBox.hidden = false;
+			warmBar.removeAttribute( 'value' );
+			warmText.textContent = cfg.i18n.working;
+
+			( function step( before ) {
+				if ( ! warming ) {
+					warmFinish( cfg.i18n.warmStopped );
+					return;
+				}
+				post( 'wmguru_warm_library', { before: before } )
+					.then( function ( res ) {
+						if ( ! res || ! res.success ) {
+							warmFinish( ( res && res.data && res.data.message ) || cfg.i18n.requestFailed );
+							return;
+						}
+						var d = res.data;
+						if ( typeof d.total !== 'undefined' ) {
+							total = d.total;
+						}
+						done.images += d.images;
+						done.generated += d.generated;
+						done.failed += d.failed;
+						if ( total > 0 ) {
+							warmBar.max = total;
+							warmBar.value = Math.min( total, done.images );
+						}
+						warmText.textContent = format( cfg.i18n.warmProgress, [ Math.min( total, done.images ), total ] );
+						if ( d.done ) {
+							warmBar.value = warmBar.max;
+							warmFinish( format( cfg.i18n.warmDone, [ done.images, done.generated, done.failed ] ) );
+							return;
+						}
+						step( d.next );
+					} )
+					.catch( function () {
+						warmFinish( cfg.i18n.requestFailed );
+					} );
+			} )( 0 );
+		} );
+
+		warmStop.addEventListener( 'click', function () {
+			warming = false;
+			warmStop.hidden = true;
+		} );
+	}
+
 	renderPreview();
 } )();

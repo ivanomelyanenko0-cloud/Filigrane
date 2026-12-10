@@ -3,7 +3,7 @@
  * Plugin Name:       Filigrane – Text & Logo Image Watermark, Originals Untouched
  * Plugin URI:        https://cognitolab.net/products/filigrane
  * Description:       Non-destructive image watermarks generated on the fly and cached. Your original files are never modified.
- * Version:           1.1.0
+ * Version:           1.2.0
  * Requires at least: 6.3
  * Requires PHP:      7.4
  * Author:            CognitoLab
@@ -18,7 +18,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'WMGURU_VERSION', '1.1.0' );
+define( 'WMGURU_VERSION', '1.2.0' );
 // Bump when the rendering pipeline changes output: it is part of every cache key.
 define( 'WMGURU_ENGINE_VERSION', 1 );
 define( 'WMGURU_PLUGIN_FILE', __FILE__ );
@@ -33,11 +33,13 @@ require_once WMGURU_PLUGIN_DIR . 'includes/urls.php';
 require_once WMGURU_PLUGIN_DIR . 'includes/file-handlers.php';
 require_once WMGURU_PLUGIN_DIR . 'includes/engine.php';
 require_once WMGURU_PLUGIN_DIR . 'includes/attachments.php';
+require_once WMGURU_PLUGIN_DIR . 'includes/background.php';
 require_once WMGURU_PLUGIN_DIR . 'includes/rewriter.php';
 require_once WMGURU_PLUGIN_DIR . 'includes/delivery.php';
 require_once WMGURU_PLUGIN_DIR . 'includes/compat.php';
 require_once WMGURU_PLUGIN_DIR . 'includes/cli.php';
 require_once WMGURU_PLUGIN_DIR . 'includes/site-health.php';
+require_once WMGURU_PLUGIN_DIR . 'includes/migrate.php';
 require_once WMGURU_PLUGIN_DIR . 'includes/admin.php';
 
 /**
@@ -114,6 +116,7 @@ add_action( 'wp_initialize_site', 'wmguru_new_site', 100 );
 function wmguru_clear_site_schedules() {
 	wp_clear_scheduled_hook( 'wmguru_daily_cleanup' );
 	wp_clear_scheduled_hook( 'wmguru_run_delivery_test' );
+	wp_unschedule_hook( 'wmguru_warm_attachment' );
 }
 
 /**

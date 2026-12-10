@@ -88,6 +88,7 @@ function wmguru_default_settings() {
 		'delivery'              => 'auto',
 		'buffer'                => false,
 		'social'                => 'watermarked',
+		'warm_on_upload'        => true,
 		'remove_data_uninstall' => false,
 	);
 }
@@ -229,6 +230,7 @@ function wmguru_sanitize_settings( $input ) {
 	$clean = array(
 		'enabled'               => ! empty( $input['enabled'] ),
 		'buffer'                => ! empty( $input['buffer'] ),
+		'warm_on_upload'        => ! empty( $input['warm_on_upload'] ),
 		'social'                => isset( $input['social'] ) && 'original' === $input['social'] ? 'original' : 'watermarked',
 		'remove_data_uninstall' => ! empty( $input['remove_data_uninstall'] ),
 		'min_width'             => min( 10000, max( 0, (int) ( $input['min_width'] ?? $defaults['min_width'] ) ) ),
@@ -250,3 +252,39 @@ function wmguru_sanitize_settings( $input ) {
 
 	return $clean;
 }
+
+/**
+ * Tells the shared change timeline (used by StoreWhy and Sitekeel, when
+ * installed) which settings changed, and whether watermarks were switched
+ * on or off. Values are not recorded. Without a plugin listening, the
+ * action does nothing.
+ *
+ * @param mixed $old_value Previous settings.
+ * @param mixed $value     New settings.
+ */
+function wmguru_journal_settings_changed( $old_value, $value ) {
+	$old_value = is_array( $old_value ) ? $old_value : array();
+	$value     = is_array( $value ) ? $value : array();
+
+	$changed = array();
+	foreach ( array_unique( array_merge( array_keys( $old_value ), array_keys( $value ) ) ) as $key ) {
+		// A setting added by an update is saved for the first time; nobody changed it.
+		if ( $old_value && ! array_key_exists( $key, $old_value ) ) {
+			continue;
+		}
+		if ( ( $old_value[ $key ] ?? null ) !== ( $value[ $key ] ?? null ) ) {
+			$changed[] = (string) $key;
+		}
+	}
+	if ( ! $changed ) {
+		return;
+	}
+
+	$data = array( 'fields' => $changed );
+	if ( in_array( 'enabled', $changed, true ) ) {
+		$data['enabled'] = empty( $value['enabled'] ) ? 'off' : 'on';
+	}
+	do_action( 'cognitolab_journal_event', 'filigrane', 'settings_changed', array( 'data' => $data ) ); // phpcs:ignore WordPress.NamingConventions.PrefixAllGlobals.NonPrefixedHooknameFound -- shared hook of the CognitoLab journal, used by several plugins.
+}
+// After the shared timeline's own observer (priority 10), so this fuller entry is the one kept.
+add_action( 'update_option_' . WMGURU_OPTION, 'wmguru_journal_settings_changed', 20, 2 );

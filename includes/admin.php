@@ -68,6 +68,11 @@ function wmguru_admin_assets( $hook ) {
 				'working'       => __( 'Working…', 'filigrane' ),
 				'requestFailed' => __( 'The request failed.', 'filigrane' ),
 				'sampleImage'   => __( 'Built-in sample image', 'filigrane' ),
+				/* translators: 1: images done, 2: images in the library. */
+				'warmProgress'  => __( '%1$s of %2$s images', 'filigrane' ),
+				/* translators: 1: images checked, 2: copies made, 3: failures. */
+				'warmDone'      => __( 'Done: %1$s images checked, %2$s copies made, %3$s failed.', 'filigrane' ),
+				'warmStopped'   => __( 'Stopped. Click “Prepare all images” to go on; copies already made are skipped.', 'filigrane' ),
 			),
 		)
 	);
@@ -111,20 +116,20 @@ function wmguru_field_allowed_html() {
 	);
 
 	return array(
-		'div'    => $common,
-		'span'   => $common,
-		'p'      => $common,
-		'ul'     => $common,
-		'li'     => $common,
-		'code'   => $common,
-		'strong' => $common,
-		'br'     => array(),
-		'label'  => $common + array( 'for' => true ),
-		'img'    => $common + array(
+		'div'      => $common,
+		'span'     => $common,
+		'p'        => $common,
+		'ul'       => $common,
+		'li'       => $common,
+		'code'     => $common,
+		'strong'   => $common,
+		'br'       => array(),
+		'label'    => $common + array( 'for' => true ),
+		'img'      => $common + array(
 			'src' => true,
 			'alt' => true,
 		),
-		'input'  => $common + array(
+		'input'    => $common + array(
 			'type'      => true,
 			'name'      => true,
 			'value'     => true,
@@ -135,15 +140,19 @@ function wmguru_field_allowed_html() {
 			'step'      => true,
 			'maxlength' => true,
 		),
-		'select' => $common + array( 'name' => true ),
-		'option' => array(
+		'select'   => $common + array( 'name' => true ),
+		'option'   => array(
 			'value'    => true,
 			'selected' => true,
 		),
-		'button' => $common + array(
+		'button'   => $common + array(
 			'type'               => true,
 			'data-wmguru-action' => true,
 			'data-reload'        => true,
+		),
+		'progress' => $common + array(
+			'max'   => true,
+			'value' => true,
 		),
 	);
 }
@@ -341,6 +350,8 @@ function wmguru_render_settings_page() {
 		echo '<div class="notice notice-info inline"><p>' . esc_html__( 'Watermarks are switched off. Set up your watermark below, check the preview, then enable it under “General”. Your original files are never modified either way.', 'filigrane' ) . '</p></div>';
 	}
 
+	wmguru_render_migration();
+
 	echo '<div class="wmguru-layout"><form id="wmguru-form" method="post" action="options.php" class="wmguru-main">';
 	settings_fields( 'wmguru' );
 
@@ -461,9 +472,15 @@ function wmguru_render_settings_page() {
 		__( 'Clearing the cache is always safe: copies are regenerated on demand.', 'filigrane' )
 	);
 	wmguru_row(
-		__( 'Warm the cache', 'filigrane' ),
-		'<button type="button" class="button" data-wmguru-action="wmguru_warm">' . esc_html__( 'Prepare the 100 newest images', 'filigrane' ) . '</button> <span class="wmguru-action-result" aria-live="polite"></span>',
-		__( 'Makes the watermarked copies now, so the first visitor to see an image doesn\'t wait for it. Runs for up to 20 seconds; click again to continue. Over WP-CLI: wp filigrane cache warm --all', 'filigrane' )
+		__( 'New uploads', 'filigrane' ),
+		'<label><input type="checkbox" name="' . esc_attr( WMGURU_OPTION ) . '[warm_on_upload]" value="1"' . checked( ! empty( $settings['warm_on_upload'] ), true, false ) . ' /> ' . esc_html__( 'Make the watermarked copies of each new image in the background, right after upload', 'filigrane' ) . '</label>',
+		__( 'So the first visitor to see a new image does not wait for it. Images that are not prepared ahead are still made on first view.', 'filigrane' )
+	);
+	wmguru_row(
+		__( 'Whole library', 'filigrane' ),
+		'<button type="button" class="button" id="wmguru-warm-all">' . esc_html__( 'Prepare all images', 'filigrane' ) . '</button> <button type="button" class="button" id="wmguru-warm-stop" hidden>' . esc_html__( 'Stop', 'filigrane' ) . '</button>'
+		. '<div class="wmguru-progress" id="wmguru-warm-progress" hidden><progress id="wmguru-warm-bar" max="100" value="0"></progress> <span id="wmguru-warm-text" aria-live="polite"></span></div>',
+		__( 'Makes the watermarked copies of every image in the Media Library, newest first. Keep this page open while it runs; you can stop and start again at any time, and copies already made are skipped. The Media Library list view shows where each image stands. Over WP-CLI: wp filigrane cache warm --all', 'filigrane' )
 	);
 	wmguru_row(
 		__( 'Whole-page mode', 'filigrane' ),
@@ -593,7 +610,7 @@ function wmguru_ajax_preview() {
 	$settings = wmguru_sanitize_settings( $raw );
 	$profile  = array(
 		'id'     => 'default',
-		'label'  => '',
+		'label'    => '',
 		'layers' => $settings['layers'],
 	);
 
@@ -638,27 +655,3 @@ function wmguru_ajax_purge() {
 }
 add_action( 'wp_ajax_wmguru_purge', 'wmguru_ajax_purge' );
 
-function wmguru_ajax_warm() {
-	wmguru_ajax_guard();
-
-	if ( ! wmguru_is_enabled() ) {
-		wp_send_json_error( array( 'message' => __( 'Turn watermarking on and save first.', 'filigrane' ) ) );
-	}
-	$totals  = wmguru_warm_recent( 100, 20 );
-	$message = sprintf(
-		/* translators: 1: images checked, 2: copies made, 3: already cached. */
-		_n( '%1$d image checked: %2$d copies made, %3$d were ready.', '%1$d images checked: %2$d copies made, %3$d were ready.', $totals['images'], 'filigrane' ),
-		$totals['images'],
-		$totals['generated'],
-		$totals['cached']
-	);
-	if ( $totals['failed'] ) {
-		/* translators: %d: number of failures. */
-		$message .= ' ' . sprintf( _n( '%d failed (see Recent problems).', '%d failed (see Recent problems).', $totals['failed'], 'filigrane' ), $totals['failed'] );
-	}
-	if ( ! $totals['done'] ) {
-		$message .= ' ' . __( 'Time is up for this round: click again to continue.', 'filigrane' );
-	}
-	wp_send_json_success( array( 'message' => $message ) );
-}
-add_action( 'wp_ajax_wmguru_warm', 'wmguru_ajax_warm' );

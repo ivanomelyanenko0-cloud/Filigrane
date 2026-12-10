@@ -205,6 +205,19 @@ function wmguru_generate( $src, $dest, $profile, $mime, $attachment_id, $rel ) {
 		return $result;
 	}
 
+	/**
+	 * Fires when a watermarked copy has been rendered, before it is moved into
+	 * the cache. Callbacks may rewrite the file in place (for example to add
+	 * metadata); it is published only after they return.
+	 *
+	 * @param string $tmp           Path of the finished copy.
+	 * @param array  $profile       Profile it was rendered with.
+	 * @param string $mime          Mime type.
+	 * @param int    $attachment_id Attachment ID.
+	 * @param string $rel           Path of the source relative to uploads.
+	 */
+	do_action( 'wmguru_copy_rendered', $tmp, $profile, $mime, (int) $attachment_id, $rel );
+
 	// Explicit permissions: a restrictive umask must not leave the file unreadable by the web server.
 	chmod( $tmp, defined( 'FS_CHMOD_FILE' ) ? FS_CHMOD_FILE : 0644 ); // phpcs:ignore WordPress.WP.AlternativeFunctions.chmod_chmod, WordPress.WP.AlternativeFunctions.file_system_operations_chmod
 	if ( ! rename( $tmp, $dest ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.rename_rename
