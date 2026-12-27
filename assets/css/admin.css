@@ -104,6 +104,11 @@
 	outline-offset: 2px;
 }
 
+.wmguru-pos-auto {
+	display: inline-block;
+	margin-top: 8px;
+}
+
 .wmguru-media {
 	display: flex;
 	align-items: center;
@@ -212,4 +217,8 @@
 
 .wmguru-migrated ol {
 	margin-left: 20px;
+}
+
+.wmguru-progress[hidden] {
+	display: none;
 }

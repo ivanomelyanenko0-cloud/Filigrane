@@ -53,8 +53,10 @@ function wmguru_watermark_profile_for( $attachment_id, $rel ) {
 
 	// Never watermark the watermark image itself.
 	foreach ( (array) $profile['layers'] as $layer ) {
-		if ( isset( $layer['attachment_id'] ) && (int) $layer['attachment_id'] === (int) $attachment_id ) {
-			return null;
+		foreach ( array( 'attachment_id', 'alt_attachment_id' ) as $key ) {
+			if ( isset( $layer[ $key ] ) && (int) $layer[ $key ] === (int) $attachment_id ) {
+				return null;
+			}
 		}
 	}
 

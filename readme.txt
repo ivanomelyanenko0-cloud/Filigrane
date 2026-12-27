@@ -3,7 +3,7 @@ Contributors: lukystile
 Tags: watermark, image watermark, photo watermark, protect images, copyright
 Requires at least: 6.3
 Tested up to: 7.2
-Stable tag: 1.2.0
+Stable tag: 1.3.0
 Requires PHP: 7.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
@@ -28,6 +28,9 @@ With this design:
 * Text watermark and/or logo watermark (up to two layers).
 * Live preview rendered by the same engine that creates the real copies.
 * Nine-position placement, margin, opacity, rotation.
+* Automatic position: the watermark goes to the quietest edge or corner of each image, so it stays readable and off the subject. Worked out on your server, without AI.
+* Automatic color: white text on dark areas, black on light ones. For logos, add a dark version and each image gets the one that stands out.
+* Text outline and soft shadow.
 * Size relative to each image, with minimum and maximum limits.
 * Choose which image sizes get a watermark and skip small images.
 * "Do not watermark this image" switch on every attachment.
@@ -64,6 +67,10 @@ This plugin does not connect to any external service. No data leaves your site. 
 = How do I add a watermark to images in WordPress? =
 
 Install Filigrane, go to **Media → Filigrane**, add your text and/or logo, check the live preview, then tick **Show watermarked images on the front end** and save. Existing and new images get the watermark on your pages; the files in your Media Library stay as uploaded.
+
+= How does the automatic position work? =
+
+Filigrane looks at a small greyscale copy of the image and measures how much detail, tone variety and contrast there is under each of the eight edge and corner positions. The watermark goes to the calmest one. The center is never chosen, because the subject is usually there, and two layers are kept apart. It does not recognise faces or objects.
 
 = Does it change my original files? =
 
@@ -127,6 +134,15 @@ GD (with FreeType) or Imagick. Imagick keeps colour profiles and metadata of the
 Bundled fonts: Noto Sans and Noto Serif, © The Noto Project Authors, licensed under the SIL Open Font License 1.1 (see `fonts/OFL.txt`).
 
 == Changelog ==
+
+= 1.3.0 =
+* New: automatic position. The watermark goes to the quietest edge or corner of each image, measured on your server without AI.
+* New: automatic text color, white on dark areas and black on light ones.
+* New: a second logo for light areas, used where it stands out better than the main one.
+* New: text outline and soft shadow.
+* Fix: on WooCommerce products with many variations, the image of a chosen variation was shown without the watermark.
+* Fix: an empty progress bar was shown under "Prepare all images" before it was started.
+* Watermarks you already set up look the same as before.
 
 = 1.2.0 =
 * New: watermarked copies of new uploads are made in the background a few seconds after upload. Can be switched off under Delivery & cache.

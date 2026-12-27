@@ -115,9 +115,14 @@ class WMGuru_Driver_GD {
 	 * @param int    $rotation Degrees clockwise.
 	 * @param string $color    Hex colour.
 	 * @param float  $opacity  0..1.
+	 * @param array  $style    Optional outline and shadow, see wmguru_text_style().
 	 * @return int[]|WP_Error Size of the rotated bounding box.
 	 */
-	public function prepare_text( $text, $font, $px, $rotation, $color, $opacity ) {
+	public function prepare_text( $text, $font, $px, $rotation, $color, $opacity, $style = array() ) {
+		if ( ! empty( $style['outline'] ) || ! empty( $style['shadow'] ) ) {
+			return $this->prepare_styled_text( $text, $font, $px, $rotation, $color, $opacity, $style );
+		}
+
 		$pt    = $px * 0.75; // GD works at 96 dpi: 1 px = 0.75 pt.
 		$angle = -$rotation; // GD rotates counter-clockwise.
 		$box   = imagettfbbox( $pt, $angle, $font, $text );
@@ -141,6 +146,132 @@ class WMGuru_Driver_GD {
 		);
 
 		return array( (int) ceil( max( $xs ) - min( $xs ) ), (int) ceil( max( $ys ) - min( $ys ) ) );
+	}
+
+	/**
+	 * Text with an outline or shadow is put together on a layer of its own:
+	 * drawn straight onto the photo, overlapping strokes would show through
+	 * each other at partial opacity.
+	 *
+	 * @param string $text     Text.
+	 * @param string $font     Font file path.
+	 * @param int    $px       Font size in pixels.
+	 * @param int    $rotation Degrees clockwise.
+	 * @param string $color    Hex colour.
+	 * @param float  $opacity  0..1.
+	 * @param array  $style    See wmguru_text_style().
+	 * @return int[]|WP_Error Size of the rotated layer.
+	 */
+	private function prepare_styled_text( $text, $font, $px, $rotation, $color, $opacity, $style ) {
+		$pt  = $px * 0.75;
+		$box = imagettfbbox( $pt, 0, $font, $text );
+		if ( ! $box ) {
+			return new WP_Error( 'wmguru_gd_text', __( 'GD could not measure the text (font unreadable?).', 'filigrane' ) );
+		}
+
+		$outline = (int) $style['outline'];
+		$shadow  = (int) $style['shadow'];
+		$pad     = $outline + 1;
+		$left    = min( $box[0], $box[6] );
+		$top     = min( $box[5], $box[7] );
+		$x       = $pad - $left;
+		$y       = $pad - $top;
+
+		$layer = imagecreatetruecolor(
+			(int) ceil( max( $box[2], $box[4] ) - $left ) + 2 * $pad + 2 * $shadow,
+			(int) ceil( max( $box[1], $box[3] ) - $top ) + 2 * $pad + 2 * $shadow
+		);
+		imagealphablending( $layer, false );
+		imagesavealpha( $layer, true );
+		imagefill( $layer, 0, 0, imagecolorallocatealpha( $layer, 0, 0, 0, 127 ) );
+		imagealphablending( $layer, true );
+
+		if ( $shadow ) {
+			// A few faint copies around the offset make a soft edge.
+			$soft = $this->color( $layer, $style['shadow_color'], 0.16 );
+			$ring = max( 1, (int) round( $shadow / 2 ) );
+			foreach ( array( array( 0, 0 ), array( -1, 0 ), array( 1, 0 ), array( 0, -1 ), array( 0, 1 ) ) as $step ) {
+				$this->stroke( $layer, $pt, $x + $shadow + $step[0] * $ring, $y + $shadow + $step[1] * $ring, $soft, $font, $text, $outline );
+			}
+		}
+		if ( $outline ) {
+			$this->stroke( $layer, $pt, $x, $y, $this->color( $layer, $style['outline_color'], 1 ), $font, $text, $outline );
+		}
+		imagettftext( $layer, $pt, 0, $x, $y, $this->color( $layer, $color, 1 ), $font, $text );
+
+		return $this->finish_layer( $layer, $rotation, $opacity );
+	}
+
+	/**
+	 * Text grown by $radius pixels on every side.
+	 *
+	 * @param resource|GdImage $layer  Layer.
+	 * @param float            $pt     Font size in points.
+	 * @param int              $x      Text origin.
+	 * @param int              $y      Text origin.
+	 * @param int              $color  Allocated colour.
+	 * @param string           $font   Font file path.
+	 * @param string           $text   Text.
+	 * @param int              $radius Pixels, 0 for the plain text.
+	 */
+	private function stroke( $layer, $pt, $x, $y, $color, $font, $text, $radius ) {
+		if ( $radius < 1 ) {
+			imagettftext( $layer, $pt, 0, $x, $y, $color, $font, $text );
+			return;
+		}
+		$steps = min( 32, max( 8, 4 * $radius ) );
+		for ( $i = 0; $i < $steps; $i++ ) {
+			$angle = 2 * M_PI * $i / $steps;
+			imagettftext( $layer, $pt, 0, (int) round( $x + $radius * cos( $angle ) ), (int) round( $y + $radius * sin( $angle ) ), $color, $font, $text );
+		}
+	}
+
+	/**
+	 * @param resource|GdImage $im      Image.
+	 * @param string           $hex     Hex colour.
+	 * @param float            $opacity 0..1.
+	 * @return int|false
+	 */
+	private function color( $im, $hex, $opacity ) {
+		$hex = ltrim( $hex, '#' );
+		if ( 3 === strlen( $hex ) ) {
+			$hex = $hex[0] . $hex[0] . $hex[1] . $hex[1] . $hex[2] . $hex[2];
+		}
+		return imagecolorallocatealpha( $im, hexdec( substr( $hex, 0, 2 ) ), hexdec( substr( $hex, 2, 2 ) ), hexdec( substr( $hex, 4, 2 ) ), 127 - (int) round( 127 * $opacity ) );
+	}
+
+	/**
+	 * Brightness of the opened image as a small grid.
+	 *
+	 * @param int $max Longest side of the grid.
+	 * @return array array( 'w', 'h', 'rows' ), values 0..255.
+	 */
+	public function brightness_grid( $max ) {
+		$w     = $this->width();
+		$h     = $this->height();
+		$scale = min( 1, $max / max( $w, $h ) );
+		$gw    = max( 2, (int) round( $w * $scale ) );
+		$gh    = max( 2, (int) round( $h * $scale ) );
+
+		// Transparent areas show the page behind them, which is usually white.
+		$small = imagecreatetruecolor( $gw, $gh );
+		imagefill( $small, 0, 0, imagecolorallocate( $small, 255, 255, 255 ) );
+		imagecopyresampled( $small, $this->im, 0, 0, 0, 0, $gw, $gh, $w, $h );
+
+		$rows = array();
+		for ( $y = 0; $y < $gh; $y++ ) {
+			for ( $x = 0; $x < $gw; $x++ ) {
+				$rgb              = imagecolorat( $small, $x, $y );
+				$rows[ $y ][ $x ] = (int) ( ( 299 * ( ( $rgb >> 16 ) & 255 ) + 587 * ( ( $rgb >> 8 ) & 255 ) + 114 * ( $rgb & 255 ) ) / 1000 );
+			}
+		}
+		imagedestroy( $small );
+
+		return array(
+			'w'    => $gw,
+			'h'    => $gh,
+			'rows' => $rows,
+		);
 	}
 
 	/**
@@ -171,6 +302,20 @@ class WMGuru_Driver_GD {
 		imagefill( $layer, 0, 0, imagecolorallocatealpha( $layer, 0, 0, 0, 127 ) );
 		imagecopyresampled( $layer, $src, 0, 0, 0, 0, $width, $th, $sw, $sh );
 		imagedestroy( $src );
+
+		return $this->finish_layer( $layer, $rotation, $opacity );
+	}
+
+	/**
+	 * Rotate, apply opacity and remember the layer.
+	 *
+	 * @param resource|GdImage $layer    Layer.
+	 * @param int              $rotation Degrees clockwise.
+	 * @param float            $opacity  0..1.
+	 * @return int[]|WP_Error
+	 */
+	private function finish_layer( $layer, $rotation, $opacity ) {
+		imagealphablending( $layer, false );
 
 		if ( 0 !== $rotation ) {
 			$rotated = imagerotate( $layer, -$rotation, imagecolorallocatealpha( $layer, 0, 0, 0, 127 ) );

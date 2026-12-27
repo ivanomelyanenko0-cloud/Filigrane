@@ -88,9 +88,10 @@ class WMGuru_Driver_Imagick {
 	 * @param int    $rotation Degrees clockwise.
 	 * @param string $color    Hex colour.
 	 * @param float  $opacity  0..1.
+	 * @param array  $style    Optional outline and shadow, see wmguru_text_style().
 	 * @return int[]|WP_Error Size of the rotated layer.
 	 */
-	public function prepare_text( $text, $font, $px, $rotation, $color, $opacity ) {
+	public function prepare_text( $text, $font, $px, $rotation, $color, $opacity, $style = array() ) {
 		try {
 			$draw = new ImagickDraw();
 			$draw->setFont( $font );
@@ -102,14 +103,81 @@ class WMGuru_Driver_Imagick {
 			$w = (int) ceil( $m['textWidth'] ) + 4;
 			$h = (int) ceil( $m['ascender'] - $m['descender'] ) + 4;
 
+			$outline = isset( $style['outline'] ) ? (int) $style['outline'] : 0;
+			$shadow  = isset( $style['shadow'] ) ? (int) $style['shadow'] : 0;
+			$x       = 2 + $outline;
+			$y       = 2 + $outline + $m['ascender'];
+
 			$layer = new Imagick();
-			$layer->newImage( $w, $h, new ImagickPixel( 'transparent' ), 'png' );
-			$layer->annotateImage( $draw, 2, 2 + $m['ascender'], 0, $text );
+			$layer->newImage( $w + 2 * $outline + 2 * $shadow, $h + 2 * $outline + 2 * $shadow, new ImagickPixel( 'transparent' ), 'png' );
+
+			// The outline is a stroke under the text; half of a stroke lies outside the letters.
+			$under = static function ( $hex ) use ( $draw, $outline ) {
+				$pen = clone $draw;
+				$pen->setFillColor( new ImagickPixel( $hex ) );
+				if ( $outline ) {
+					$pen->setStrokeColor( new ImagickPixel( $hex ) );
+					$pen->setStrokeWidth( 2 * $outline );
+					$pen->setStrokeLineJoin( Imagick::LINEJOIN_ROUND );
+					$pen->setStrokeAntialias( true );
+				}
+				return $pen;
+			};
+			if ( $shadow ) {
+				$layer->annotateImage( $under( $style['shadow_color'] ), $x + $shadow, $y + $shadow, 0, $text );
+				$layer->blurImage( 0, max( 0.5, $shadow / 2 ), Imagick::CHANNEL_ALL );
+				$layer->evaluateImage( Imagick::EVALUATE_MULTIPLY, 0.65, Imagick::CHANNEL_ALPHA );
+			}
+			if ( $outline ) {
+				$layer->annotateImage( $under( $style['outline_color'] ), $x, $y, 0, $text );
+			}
+			$layer->annotateImage( $draw, $x, $y, 0, $text );
 
 			return $this->finish_layer( $layer, $rotation, $opacity );
 		} catch ( Exception $e ) {
 			return new WP_Error( 'wmguru_imagick_text', $e->getMessage() );
 		}
+	}
+
+	/**
+	 * Brightness of the opened image as a small grid.
+	 *
+	 * @param int $max Longest side of the grid.
+	 * @return array|null array( 'w', 'h', 'rows' ), values 0..255; null when it can't be read.
+	 */
+	public function brightness_grid( $max ) {
+		try {
+			$scale = min( 1, $max / max( $this->width(), $this->height() ) );
+			$gw    = max( 2, (int) round( $this->width() * $scale ) );
+			$gh    = max( 2, (int) round( $this->height() * $scale ) );
+
+			$small = clone $this->image;
+			$small->scaleImage( $gw, $gh );
+			// Transparent areas show the page behind them, which is usually white.
+			$canvas = new Imagick();
+			$canvas->newImage( $gw, $gh, new ImagickPixel( 'white' ) );
+			$canvas->compositeImage( $small, Imagick::COMPOSITE_OVER, 0, 0 );
+			$pixels = $canvas->exportImagePixels( 0, 0, $gw, $gh, 'RGB', Imagick::PIXEL_CHAR );
+			$small->clear();
+			$canvas->clear();
+		} catch ( Exception $e ) {
+			return null;
+		}
+
+		$rows = array();
+		$i    = 0;
+		for ( $y = 0; $y < $gh; $y++ ) {
+			for ( $x = 0; $x < $gw; $x++ ) {
+				$rows[ $y ][ $x ] = (int) ( ( 299 * $pixels[ $i ] + 587 * $pixels[ $i + 1 ] + 114 * $pixels[ $i + 2 ] ) / 1000 );
+				$i               += 3;
+			}
+		}
+
+		return array(
+			'w'    => $gw,
+			'h'    => $gh,
+			'rows' => $rows,
+		);
 	}
 
 	/**

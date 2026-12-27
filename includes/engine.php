@@ -12,6 +12,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
+require_once WMGURU_PLUGIN_DIR . 'includes/placement.php';
 require_once WMGURU_PLUGIN_DIR . 'includes/drivers/class-wmguru-driver-gd.php';
 require_once WMGURU_PLUGIN_DIR . 'includes/drivers/class-wmguru-driver-imagick.php';
 
@@ -207,25 +208,57 @@ function wmguru_render_with_driver( $name, $src, $dest, $layers, $mime, $quality
 	$img_w = $driver->width();
 	$img_h = $driver->height();
 
-	$drawn = 0;
+	$drawn  = 0;
+	$grid   = null;
+	$placed = array();
+	$fixed  = array_values( array_diff( wp_list_pluck( $layers, 'position' ), array( 'auto' ) ) );
+	$short  = min( $img_w, $img_h );
 	foreach ( $layers as $layer ) {
 		$opacity = $layer['opacity'] / 100;
 		$max     = max( $layer['min_px'], $layer['max_px'] );
 		$px      = (int) round( min( $max, max( $layer['min_px'], $img_w * $layer['size'] / 100 ) ) );
 
-		if ( 'text' === $layer['type'] ) {
-			$dims = $driver->prepare_text( $layer['text'], wmguru_font_path( $layer['font'] ), $px, (int) $layer['rotation'], $layer['color'], $opacity );
-		} else {
-			$dims = $driver->prepare_image( $layer['path'], min( $img_w, $px ), (int) $layer['rotation'], $opacity );
-		}
+		$margin  = (int) round( $short * $layer['margin'] / 100 );
+
+		$prepare = static function ( $on_light ) use ( $driver, $layer, $px, $opacity, $img_w ) {
+			if ( 'text' !== $layer['type'] ) {
+				$path = $on_light && ! empty( $layer['alt_path'] ) ? $layer['alt_path'] : $layer['path'];
+				return $driver->prepare_image( $path, min( $img_w, $px ), (int) $layer['rotation'], $opacity );
+			}
+			$style = wmguru_text_style( $layer, $px, $on_light );
+			return $driver->prepare_text( $layer['text'], wmguru_font_path( $layer['font'] ), $px, (int) $layer['rotation'], $style['color'], $opacity, $style );
+		};
+
+		$dims = $prepare( false );
 
 		if ( is_wp_error( $dims ) ) {
 			wmguru_log_error( $dims->get_error_message() );
 			continue;
 		}
 
-		list( $x, $y ) = wmguru_layout_position( $layer['position'], $img_w, $img_h, $dims[0], $dims[1], (int) round( min( $img_w, $img_h ) * $layer['margin'] / 100 ) );
+		$position = $layer['position'];
+		$adapts   = 'text' === $layer['type'] ? ! empty( $layer['auto_color'] ) : ! empty( $layer['alt_path'] );
+		if ( null === $grid && ( 'auto' === $position || $adapts ) ) {
+			$grid = $driver->brightness_grid( 200 );
+		}
+		if ( 'auto' === $position ) {
+			$position = $grid ? wmguru_quietest_position( $grid, $img_w, $img_h, $dims, $margin, $placed, $fixed ) : 'br';
+		}
+		list( $x, $y ) = wmguru_layout_position( $position, $img_w, $img_h, $dims[0], $dims[1], $margin );
+
+		if ( $adapts && $grid && wmguru_is_light_area( wmguru_grid_region( $grid, $img_w, $img_h, array( $x, $y, $dims[0], $dims[1] ) ) ) ) {
+			$other = $prepare( true );
+			if ( is_wp_error( $other ) ) {
+				wmguru_log_error( $other->get_error_message() );
+				$dims = $prepare( false );
+			} else {
+				$dims          = $other;
+				list( $x, $y ) = wmguru_layout_position( $position, $img_w, $img_h, $dims[0], $dims[1], $margin );
+			}
+		}
+
 		$driver->draw_prepared( $x, $y );
+		$placed[] = array( $x, $y, $dims[0], $dims[1] );
 		++$drawn;
 	}
 
@@ -238,6 +271,31 @@ function wmguru_render_with_driver( $name, $src, $dest, $layers, $mime, $quality
 	$driver->close();
 
 	return $saved;
+}
+
+/**
+ * Colours and effects of a text layer. With automatic colour the text is
+ * white on dark areas and near-black on light ones, and the outline and
+ * shadow take the other side.
+ *
+ * @param array $layer    Text layer.
+ * @param int   $px       Font size in pixels.
+ * @param bool  $on_light Whether the area under the text is light.
+ * @return array array( color, outline, outline_color, shadow, shadow_color ), outline and shadow in px.
+ */
+function wmguru_text_style( $layer, $px, $on_light ) {
+	$auto    = ! empty( $layer['auto_color'] );
+	$color   = $auto ? ( $on_light ? '#111111' : '#ffffff' ) : $layer['color'];
+	$against = $auto && $on_light ? '#ffffff' : '#000000';
+	$outline = isset( $layer['outline'] ) ? (float) $layer['outline'] : 0.0;
+
+	return array(
+		'color'         => $color,
+		'outline'       => $outline > 0 ? max( 1, (int) round( $px * $outline / 100 ) ) : 0,
+		'outline_color' => $auto || empty( $layer['outline_color'] ) ? $against : $layer['outline_color'],
+		'shadow'        => ! empty( $layer['shadow'] ) ? max( 1, (int) round( $px * 0.06 ) ) : 0,
+		'shadow_color'  => $against,
+	);
 }
 
 /**

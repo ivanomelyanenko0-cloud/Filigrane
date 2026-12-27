@@ -103,6 +103,12 @@ function wmguru_effective_layers( $profile ) {
 			}
 			$layer['path']  = $path;
 			$layer['mtime'] = (int) filemtime( $path );
+
+			$alt = ! empty( $layer['alt_attachment_id'] ) ? get_attached_file( (int) $layer['alt_attachment_id'] ) : '';
+			if ( $alt && is_readable( $alt ) ) {
+				$layer['alt_path']  = $alt;
+				$layer['alt_mtime'] = (int) filemtime( $alt );
+			}
 		} else {
 			continue;
 		}

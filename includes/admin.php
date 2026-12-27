@@ -97,6 +97,12 @@ function wmguru_position_picker( $name, $value ) {
 		);
 	}
 	echo '</div>';
+	printf(
+		'<label class="wmguru-pos-auto"><input type="radio" name="%1$s" value="auto"%2$s /> %3$s</label>',
+		esc_attr( $name ),
+		checked( $value, 'auto', false ),
+		esc_html__( 'Automatic: the quietest spot of each image', 'filigrane' )
+	);
 }
 
 /**
@@ -228,7 +234,7 @@ function wmguru_render_common_layer_fields( $base, $layer, $is_text ) {
 
 	ob_start();
 	wmguru_position_picker( $base . '[position]', $layer['position'] );
-	wmguru_row( __( 'Position', 'filigrane' ), ob_get_clean() );
+	wmguru_row( __( 'Position', 'filigrane' ), ob_get_clean(), __( 'Automatic compares the edges and corners of each image and takes the one with the least detail, so the mark stays readable and off the subject. It is worked out on your server, without AI.', 'filigrane' ) );
 
 	wmguru_row(
 		__( 'Margin', 'filigrane' ),
@@ -267,6 +273,21 @@ function wmguru_render_common_layer_fields( $base, $layer, $is_text ) {
 }
 
 /**
+ * @param string $name          Input name.
+ * @param int    $attachment_id Chosen image, 0 for none.
+ * @return string HTML, escaped.
+ */
+function wmguru_media_picker( $name, $attachment_id ) {
+	$thumb = $attachment_id ? wp_get_attachment_image_url( $attachment_id, 'medium' ) : '';
+	return '<div class="wmguru-media">'
+		. '<img class="wmguru-media-preview" src="' . esc_url( $thumb ) . '" alt=""' . ( $thumb ? '' : ' hidden' ) . ' />'
+		. '<input type="hidden" name="' . esc_attr( $name ) . '" value="' . esc_attr( $attachment_id ) . '" />'
+		. '<button type="button" class="button wmguru-media-pick">' . esc_html__( 'Choose image', 'filigrane' ) . '</button> '
+		. '<button type="button" class="button-link wmguru-media-clear"' . ( $attachment_id ? '' : ' hidden' ) . '>' . esc_html__( 'Remove', 'filigrane' ) . '</button>'
+		. '</div>';
+}
+
+/**
  * @param int   $index Layer slot.
  * @param array $layer Layer.
  */
@@ -301,18 +322,28 @@ function wmguru_render_layer_card( $index, $layer ) {
 		);
 		wmguru_row(
 			__( 'Color', 'filigrane' ),
-			'<input type="color" name="' . esc_attr( $base ) . '[color]" value="' . esc_attr( $layer['color'] ) . '" />'
+			'<input type="color" name="' . esc_attr( $base ) . '[color]" value="' . esc_attr( $layer['color'] ) . '" /> &nbsp; <label><input type="checkbox" name="' . esc_attr( $base ) . '[auto_color]" value="1"' . checked( ! empty( $layer['auto_color'] ), true, false ) . ' /> ' . esc_html__( 'Automatic: white on dark areas, black on light ones', 'filigrane' ) . '</label>'
+		);
+		wmguru_row(
+			__( 'Outline', 'filigrane' ),
+			wmguru_number_input(
+				$base . '[outline]',
+				$layer['outline'],
+				array(
+					'min'  => 0,
+					'max'  => 15,
+					'step' => 0.5,
+				)
+			) . ' % ' . esc_html__( 'of the text size', 'filigrane' ) . ' &nbsp; <input type="color" aria-label="' . esc_attr__( 'Outline color', 'filigrane' ) . '" name="' . esc_attr( $base ) . '[outline_color]" value="' . esc_attr( $layer['outline_color'] ) . '" />',
+			__( '0 is no outline. With an automatic color, the outline and shadow are the opposite of the text.', 'filigrane' )
+		);
+		wmguru_row(
+			__( 'Shadow', 'filigrane' ),
+			'<label><input type="checkbox" name="' . esc_attr( $base ) . '[shadow]" value="1"' . checked( ! empty( $layer['shadow'] ), true, false ) . ' /> ' . esc_html__( 'Soft shadow behind the text', 'filigrane' ) . '</label>'
 		);
 	} else {
-		$attachment_id = (int) $layer['attachment_id'];
-		$thumb         = $attachment_id ? wp_get_attachment_image_url( $attachment_id, 'medium' ) : '';
-		$html          = '<div class="wmguru-media">'
-			. '<img class="wmguru-media-preview" src="' . esc_url( $thumb ) . '" alt=""' . ( $thumb ? '' : ' hidden' ) . ' />'
-			. '<input type="hidden" name="' . esc_attr( $base ) . '[attachment_id]" value="' . esc_attr( $attachment_id ) . '" />'
-			. '<button type="button" class="button wmguru-media-pick">' . esc_html__( 'Choose image', 'filigrane' ) . '</button> '
-			. '<button type="button" class="button-link wmguru-media-clear"' . ( $attachment_id ? '' : ' hidden' ) . '>' . esc_html__( 'Remove', 'filigrane' ) . '</button>'
-			. '</div>';
-		wmguru_row( __( 'Logo', 'filigrane' ), $html, __( 'A PNG with a transparent background works best.', 'filigrane' ) );
+		wmguru_row( __( 'Logo', 'filigrane' ), wmguru_media_picker( $base . '[attachment_id]', (int) $layer['attachment_id'] ), __( 'A PNG with a transparent background works best.', 'filigrane' ) );
+		wmguru_row( __( 'Logo for light areas', 'filigrane' ), wmguru_media_picker( $base . '[alt_attachment_id]', (int) $layer['alt_attachment_id'] ), __( 'Optional. If you have a light and a dark version of your logo, choose the light one above and the dark one here: each image gets the version that stands out where the logo is placed.', 'filigrane' ) );
 	}
 
 	wmguru_render_common_layer_fields( $base, $layer, $is_text );

@@ -50,11 +50,12 @@ function wmguru_default_layer( $type ) {
 		return array_merge(
 			$common,
 			array(
-				'attachment_id' => 0,
-				'size'          => 18.0,
-				'min_px'        => 48,
-				'max_px'        => 600,
-				'position'      => 'bl',
+				'attachment_id'     => 0,
+				'alt_attachment_id' => 0,
+				'size'              => 18.0,
+				'min_px'            => 48,
+				'max_px'            => 600,
+				'position'          => 'bl',
 			)
 		);
 	}
@@ -62,13 +63,17 @@ function wmguru_default_layer( $type ) {
 	return array_merge(
 		$common,
 		array(
-			'enabled' => true,
-			'text'    => '© {site}',
-			'font'    => 'noto-sans',
-			'color'   => '#ffffff',
-			'size'    => 3.5,
-			'min_px'  => 12,
-			'max_px'  => 96,
+			'enabled'       => true,
+			'text'          => '© {site}',
+			'font'          => 'noto-sans',
+			'color'         => '#ffffff',
+			'auto_color'    => false,
+			'outline'       => 0.0,
+			'outline_color' => '#000000',
+			'shadow'        => false,
+			'size'          => 3.5,
+			'min_px'        => 12,
+			'max_px'        => 96,
 		)
 	);
 }
@@ -173,7 +178,7 @@ function wmguru_sanitize_layer( $raw ) {
 	$layer['max_px']   = min( 8000, max( $layer['min_px'], (int) ( $raw['max_px'] ?? $layer['max_px'] ) ) );
 
 	$position          = isset( $raw['position'] ) ? sanitize_key( $raw['position'] ) : $layer['position'];
-	$layer['position'] = array_key_exists( $position, wmguru_positions() ) ? $position : $layer['position'];
+	$layer['position'] = 'auto' === $position || array_key_exists( $position, wmguru_positions() ) ? $position : $layer['position'];
 
 	if ( 'text' === $type ) {
 		$layer['text'] = isset( $raw['text'] ) ? sanitize_text_field( $raw['text'] ) : $layer['text'];
@@ -183,8 +188,15 @@ function wmguru_sanitize_layer( $raw ) {
 		$layer['font']  = array_key_exists( $font, wmguru_font_choices() ) ? $font : 'noto-sans';
 		$color          = isset( $raw['color'] ) ? sanitize_hex_color( $raw['color'] ) : '';
 		$layer['color'] = $color ? $color : '#ffffff';
+
+		$layer['auto_color']    = ! empty( $raw['auto_color'] );
+		$layer['outline']       = min( 15.0, max( 0.0, (float) ( $raw['outline'] ?? 0 ) ) );
+		$outline_color          = isset( $raw['outline_color'] ) ? sanitize_hex_color( $raw['outline_color'] ) : '';
+		$layer['outline_color'] = $outline_color ? $outline_color : '#000000';
+		$layer['shadow']        = ! empty( $raw['shadow'] );
 	} else {
-		$layer['attachment_id'] = absint( $raw['attachment_id'] ?? 0 );
+		$layer['attachment_id']     = absint( $raw['attachment_id'] ?? 0 );
+		$layer['alt_attachment_id'] = absint( $raw['alt_attachment_id'] ?? 0 );
 	}
 
 	return $layer;

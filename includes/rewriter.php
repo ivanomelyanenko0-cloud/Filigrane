@@ -10,6 +10,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
+ * A WooCommerce request that only reads what the product page shows, but is
+ * sent as POST: products with many variations load each one this way.
+ *
+ * @return bool
+ */
+function wmguru_is_variation_request() {
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended -- only compared with a fixed value.
+	$endpoint = isset( $_GET['wc-ajax'] ) ? sanitize_text_field( wp_unslash( $_GET['wc-ajax'] ) ) : '';
+	return 'get_variation' === $endpoint;
+}
+
+/**
  * Whether the current request should receive watermarked URLs.
  *
  * Only safe front-end reads qualify. Anything that can persist a URL (POST,
@@ -24,7 +36,7 @@ function wmguru_should_rewrite() {
 	if ( null === $memo ) {
 		$method = isset( $_SERVER['REQUEST_METHOD'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REQUEST_METHOD'] ) ) : '';
 		$memo   = wmguru_is_enabled()
-			&& in_array( $method, array( 'GET', 'HEAD' ), true )
+			&& ( in_array( $method, array( 'GET', 'HEAD' ), true ) || wmguru_is_variation_request() )
 			&& ! is_admin()
 			&& ! wp_doing_cron()
 			&& ! ( defined( 'WP_CLI' ) && WP_CLI );
