@@ -107,11 +107,10 @@ function wmguru_busyness( $rows ) {
  * @param int     $img_h   Image height.
  * @param int[]   $dims    Mark width and height.
  * @param int     $margin  Margin in px.
- * @param int[][] $placed  Boxes of marks already drawn.
- * @param string[] $taken  Positions other layers are set to.
+ * @param int[][] $placed  Boxes of the other marks.
  * @return string Position key.
  */
-function wmguru_quietest_position( $grid, $img_w, $img_h, $dims, $margin, $placed = array(), $taken = array() ) {
+function wmguru_quietest_position( $grid, $img_w, $img_h, $dims, $margin, $placed = array() ) {
 	$best  = '';
 	$score = INF;
 
@@ -122,11 +121,9 @@ function wmguru_quietest_position( $grid, $img_w, $img_h, $dims, $margin, $place
 		// Steps of 0.05: a hair's breadth must not send the sizes of one photo to different corners.
 		$busy = round( $busy * 20 ) / 20;
 
-		if ( in_array( $position, $taken, true ) ) {
-			$busy += 2;
-		}
 		foreach ( $placed as $box ) {
-			if ( $x < $box[0] + $box[2] && $box[0] < $x + $dims[0] && $y < $box[1] + $box[3] && $box[1] < $y + $dims[1] ) {
+			// Marks that nearly touch read as one, so a margin between them counts too.
+			if ( $x < $box[0] + $box[2] + $margin && $box[0] < $x + $dims[0] + $margin && $y < $box[1] + $box[3] + $margin && $box[1] < $y + $dims[1] + $margin ) {
 				$busy += 2;
 				break;
 			}

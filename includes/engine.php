@@ -211,25 +211,35 @@ function wmguru_render_with_driver( $name, $src, $dest, $layers, $mime, $quality
 	$drawn  = 0;
 	$grid   = null;
 	$placed = array();
-	$fixed  = array_values( array_diff( wp_list_pluck( $layers, 'position' ), array( 'auto' ) ) );
 	$short  = min( $img_w, $img_h );
-	foreach ( $layers as $layer ) {
+
+	$prepare = static function ( $layer, $on_light ) use ( $driver, $img_w ) {
 		$opacity = $layer['opacity'] / 100;
 		$max     = max( $layer['min_px'], $layer['max_px'] );
 		$px      = (int) round( min( $max, max( $layer['min_px'], $img_w * $layer['size'] / 100 ) ) );
 
-		$margin  = (int) round( $short * $layer['margin'] / 100 );
+		if ( 'text' !== $layer['type'] ) {
+			$path = $on_light && ! empty( $layer['alt_path'] ) ? $layer['alt_path'] : $layer['path'];
+			return $driver->prepare_image( $path, min( $img_w, $px ), (int) $layer['rotation'], $opacity );
+		}
+		$style = wmguru_text_style( $layer, $px, $on_light );
+		return $driver->prepare_text( $layer['text'], wmguru_font_path( $layer['font'] ), $px, (int) $layer['rotation'], $style['color'], $opacity, $style );
+	};
 
-		$prepare = static function ( $on_light ) use ( $driver, $layer, $px, $opacity, $img_w ) {
-			if ( 'text' !== $layer['type'] ) {
-				$path = $on_light && ! empty( $layer['alt_path'] ) ? $layer['alt_path'] : $layer['path'];
-				return $driver->prepare_image( $path, min( $img_w, $px ), (int) $layer['rotation'], $opacity );
+	// Where the marks with a set position will be, so that one placed automatically keeps clear of them even when it is drawn first.
+	if ( in_array( 'auto', wp_list_pluck( $layers, 'position' ), true ) ) {
+		foreach ( $layers as $layer ) {
+			$dims = 'auto' === $layer['position'] ? null : $prepare( $layer, false );
+			if ( is_array( $dims ) ) {
+				list( $x, $y ) = wmguru_layout_position( $layer['position'], $img_w, $img_h, $dims[0], $dims[1], (int) round( $short * $layer['margin'] / 100 ) );
+				$placed[]      = array( $x, $y, $dims[0], $dims[1] );
 			}
-			$style = wmguru_text_style( $layer, $px, $on_light );
-			return $driver->prepare_text( $layer['text'], wmguru_font_path( $layer['font'] ), $px, (int) $layer['rotation'], $style['color'], $opacity, $style );
-		};
+		}
+	}
 
-		$dims = $prepare( false );
+	foreach ( $layers as $layer ) {
+		$margin = (int) round( $short * $layer['margin'] / 100 );
+		$dims   = $prepare( $layer, false );
 
 		if ( is_wp_error( $dims ) ) {
 			wmguru_log_error( $dims->get_error_message() );
@@ -242,15 +252,15 @@ function wmguru_render_with_driver( $name, $src, $dest, $layers, $mime, $quality
 			$grid = $driver->brightness_grid( 200 );
 		}
 		if ( 'auto' === $position ) {
-			$position = $grid ? wmguru_quietest_position( $grid, $img_w, $img_h, $dims, $margin, $placed, $fixed ) : 'br';
+			$position = $grid ? wmguru_quietest_position( $grid, $img_w, $img_h, $dims, $margin, $placed ) : 'br';
 		}
 		list( $x, $y ) = wmguru_layout_position( $position, $img_w, $img_h, $dims[0], $dims[1], $margin );
 
 		if ( $adapts && $grid && wmguru_is_light_area( wmguru_grid_region( $grid, $img_w, $img_h, array( $x, $y, $dims[0], $dims[1] ) ) ) ) {
-			$other = $prepare( true );
+			$other = $prepare( $layer, true );
 			if ( is_wp_error( $other ) ) {
 				wmguru_log_error( $other->get_error_message() );
-				$dims = $prepare( false );
+				$dims = $prepare( $layer, false );
 			} else {
 				$dims          = $other;
 				list( $x, $y ) = wmguru_layout_position( $position, $img_w, $img_h, $dims[0], $dims[1], $margin );
@@ -258,7 +268,9 @@ function wmguru_render_with_driver( $name, $src, $dest, $layers, $mime, $quality
 		}
 
 		$driver->draw_prepared( $x, $y );
-		$placed[] = array( $x, $y, $dims[0], $dims[1] );
+		if ( 'auto' === $layer['position'] ) {
+			$placed[] = array( $x, $y, $dims[0], $dims[1] );
+		}
 		++$drawn;
 	}
 

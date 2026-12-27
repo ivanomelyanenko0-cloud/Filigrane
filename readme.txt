@@ -14,6 +14,8 @@ Add a text or logo watermark to your images without changing the originals. Wate
 
 **Filigrane** is an image watermark plugin for WordPress that adds your text or logo watermark to photos. Your original files are **never touched**. Watermarked copies are created the first time an image is requested, stored in a cache, and swapped into your pages at output time.
 
+**[Try the live demo](https://founder.cognitolab.net/filigrane-demo/index.html)**: a real WordPress site in your browser, with a sample gallery and two watermarks already set up. No install needed.
+
 With this design:
 
 * **No "restore" needed.** Originals stay exactly as uploaded, so there is nothing to undo.
@@ -126,8 +128,10 @@ GD (with FreeType) or Imagick. Imagick keeps colour profiles and metadata of the
 
 1. Settings with the live preview. The preview is rendered by the same engine that creates the real copies.
 2. Watermarked images on the front end: a logo and a text layer. The originals in the Media Library stay untouched.
-3. Text layer: tokens, bundled fonts, size relative to each image with min/max limits, nine positions.
+3. Text layer: tokens, bundled fonts, automatic color, size relative to each image with min/max limits, nine positions or an automatic one.
 4. The "Do not watermark this image" switch on every attachment.
+5. The file in the Media Library stays clean; visitors get a watermarked copy.
+6. Automatic position and color: each photo gets the mark in its quietest corner, dark on light areas and white on dark ones.
 
 == Third-party resources ==
 
@@ -142,6 +146,7 @@ Bundled fonts: Noto Sans and Noto Serif, © The Noto Project Authors, licensed u
 * New: text outline and soft shadow.
 * Fix: on WooCommerce products with many variations, the image of a chosen variation was shown without the watermark.
 * Fix: an empty progress bar was shown under "Prepare all images" before it was started.
+* Fix: in the Media Library list, file names were squeezed into a very narrow column when other plugins added columns too.
 * Watermarks you already set up look the same as before.
 
 = 1.2.0 =

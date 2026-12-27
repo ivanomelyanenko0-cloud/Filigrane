@@ -315,6 +315,6 @@ function wmguru_media_list_styles( $hook ) {
 	}
 	wp_register_style( 'wmguru-media', false, array(), WMGURU_VERSION );
 	wp_enqueue_style( 'wmguru-media' );
-	wp_add_inline_style( 'wmguru-media', '.fixed .column-wmguru{width:12%}.wmguru-status--ready{color:#008a20}.wmguru-status--partial,.wmguru-status--pending{color:#50575e}.wmguru-status--off,.wmguru-status--none,.wmguru-status--excluded{color:#787c82}' );
+	wp_add_inline_style( 'wmguru-media', '.fixed .column-wmguru{width:10%}.wmguru-status--ready{color:#008a20}.wmguru-status--partial,.wmguru-status--pending{color:#50575e}.wmguru-status--off,.wmguru-status--none,.wmguru-status--excluded{color:#787c82}' );
 }
 add_action( 'admin_enqueue_scripts', 'wmguru_media_list_styles' );
